@@ -8,6 +8,13 @@ export const site = {
   supportEmail: 'leankar.dev@gmail.com',
   playStoreUrl: 'https://play.google.com/store/apps/details?id=leankar.dev.calculator_05122025',
   privacyUrl: 'https://leankar-dev.github.io/calculator-leankar-privacy/',
+  youtubeUrl: 'https://youtu.be/pPqfjPSj_Aw',
+  video: {
+    source: '/video/calculator-leankar.mp4',
+    poster: '/video/calculator-leankar-poster.jpg',
+    uploadDate: '2026-12-24T04:08:39-08:00',
+    duration: 'PT59S',
+  },
 } as const;
 
 export const mainSitePaths: Record<Locale, string> = {

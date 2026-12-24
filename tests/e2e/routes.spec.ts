@@ -4,8 +4,8 @@ const pages = ['/', '/guide/', '/faq/', '/support/'];
 
 const versions = [
   { prefix: '', lang: 'pt-BR', titles: ['2 + 2 × 2 é 6 ou 8?', 'Guia da científica', 'Perguntas frequentes', 'Suporte'] },
-  { prefix: '/en', lang: 'en', titles: ['Is 2 + 2 × 2 equal to 6 or 8?', 'Scientific calculator guide', 'Frequently asked questions', 'Support'] },
-  { prefix: '/es', lang: 'es', titles: ['¿2 + 2 × 2 es 6 u 8?', 'Guía de la científica', 'Preguntas frecuentes', 'Soporte'] },
+  { prefix: '/en', lang: 'en', titles: ['2 + 2 × 2: is it 6 or 8?', 'Scientific calculator guide', 'Frequently asked questions', 'Support'] },
+  { prefix: '/es', lang: 'es', titles: ['2 + 2 × 2, ¿es 6 u 8?', 'Guía de la científica', 'Preguntas frecuentes', 'Soporte'] },
   { prefix: '/fr', lang: 'fr', titles: ['2 + 2 × 2, ça fait 6 ou 8\u00a0?', 'Guide de la calculatrice scientifique', 'Questions fréquentes', 'Assistance'] },
   { prefix: '/it', lang: 'it', titles: ['2 + 2 × 2 fa 6 o 8?', 'Guida alla scientifica', 'Domande frequenti', 'Assistenza'] },
 ];
@@ -17,7 +17,7 @@ for (const { prefix, lang, titles } of versions) {
 
       expect(response?.status()).toBe(200);
       await expect(page.locator('html')).toHaveAttribute('lang', lang);
-      await expect(page.getByRole('heading', { level: 1 })).toHaveText(titles[index]!);
+      await expect(page.getByRole('heading', { level: 1, name: titles[index]!, exact: true })).toBeVisible();
     }
   });
 }

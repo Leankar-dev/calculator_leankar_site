@@ -1,0 +1,52 @@
+---
+import type { CalculatorName } from '@/calculator/keyboard';
+import type { BasicKey, ScientificKey } from '@/calculator/keys';
+import { accessibleKeyName, basicRows, scientificRows, type KeySlot, type NamedKey } from '@/calculator/keypad';
+import Icon from '@/components/ui/Icon.astro';
+import type { Locale } from '@/i18n/config';
+import { getDictionary } from '@/i18n/utils';
+
+interface Props {
+  locale: Locale;
+  calculator: CalculatorName;
+}
+
+const { locale, calculator } = Astro.props;
+const names = getDictionary(locale).keys;
+const rows: KeySlot[][] = calculator === 'basic' ? basicRows : scientificRows;
+
+const nameOf = (key: BasicKey | ScientificKey, label: string) =>
+  key in names ? accessibleKeyName(label, names[key as NamedKey]) : label;
+
+const shiftData = ({ shifted }: KeySlot) => {
+  if (!shifted) return {};
+  if (shifted === 'empty') return { 'data-shift-empty': '' };
+  return {
+    'data-shift-key': shifted.key,
+    'data-shift-label': shifted.label,
+    'data-shift-name': nameOf(shifted.key, shifted.label),
+  };
+};
+---
+
+<div class="keypad" data-keypad>
+  {
+    rows.map((row) => (
+      <div class:list={['keypad-row', { wide: row.length === 3 }]}>
+        {row.map((slot) => (
+          <button
+            type="button"
+            class:list={['key', `tone-${slot.tone}`]}
+            data-key={slot.key}
+            aria-label={nameOf(slot.key, slot.label)}
+            disabled={slot.key === 'memoryRecall' || slot.key === 'memoryClear'}
+            {...shiftData(slot)}
+          >
+            {slot.key === 'backspace' ? <Icon name="backspace" class="size-[1.4em]" /> : <span data-label>{slot.label}</span>}
+            {slot.key === 'shift' && <>{' '}<span class="key-state" data-shift-state /></>}
+          </button>
+        ))}
+      </div>
+    ))
+  }
+</div>

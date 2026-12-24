@@ -1,0 +1,28 @@
+---
+import Disclosure from '@/components/ui/Disclosure.astro';
+import Section from '@/components/ui/Section.astro';
+import type { Locale } from '@/i18n/config';
+import { getDictionary, localizedPath } from '@/i18n/utils';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const t = getDictionary(locale);
+const { install, ads } = t.faq.categories;
+const questions = [install.items.price, install.items.internet, ads.items.has];
+---
+
+<Section id="faq" title={t.faq.quickTitle} tinted>
+  <div class="mt-6 max-w-[52rem] border-t-2 border-border">
+    {
+      questions.map(({ question, answer }) => (
+        <Disclosure title={question}>
+          <p class="max-w-[60ch] pb-4">{answer}</p>
+        </Disclosure>
+      ))
+    }
+  </div>
+  <a href={localizedPath(locale, 'faq')} class="text-link mt-4">{t.faq.more}</a>
+</Section>

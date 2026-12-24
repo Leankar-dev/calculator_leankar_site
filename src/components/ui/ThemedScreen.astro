@@ -1,0 +1,38 @@
+---
+import { Image } from 'astro:assets';
+import { screens, type ScreenId } from '@/config/screens';
+import { defaultLocale, type Locale } from '@/i18n/config';
+import { getDictionary } from '@/i18n/utils';
+
+interface Props {
+  locale: Locale;
+  screen: ScreenId;
+  class?: string;
+}
+
+const { locale, screen, class: className } = Astro.props;
+const t = getDictionary(locale);
+---
+
+<figure class:list={['w-full', className]}>
+  {
+    (['light', 'dark'] as const).map((theme) => (
+      <Image
+        src={screens[screen][theme]}
+        alt={t.screens[screen]}
+        width={360}
+        widths={[240, 360, 540, 720]}
+        sizes="(min-width: 48rem) 320px, 300px"
+        loading="lazy"
+        class:list={['h-auto w-full rounded-[28px] border-2 border-text', `only-${theme}`]}
+      />
+    ))
+  }
+  {
+    locale !== defaultLocale && (
+      <figcaption class="mt-2 text-center text-[0.9375rem] text-text-muted" data-portuguese-notice>
+        {t.common.screensInPortuguese}
+      </figcaption>
+    )
+  }
+</figure>

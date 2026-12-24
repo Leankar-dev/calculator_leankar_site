@@ -1,16 +1,30 @@
 ---
+import Calculators from '@/components/sections/Calculators.astro';
+import Download from '@/components/sections/Download.astro';
+import Hero from '@/components/sections/Hero.astro';
+import Personal from '@/components/sections/Personal.astro';
+import Privacy from '@/components/sections/Privacy.astro';
+import QuickFaq from '@/components/sections/QuickFaq.astro';
+import Requirements from '@/components/sections/Requirements.astro';
+import SixOrEight from '@/components/sections/SixOrEight.astro';
+import Video from '@/components/sections/Video.astro';
 import type { Locale } from '@/i18n/config';
-import { getDictionary, getLocalePaths } from '@/i18n/utils';
+import { getLocalePaths } from '@/i18n/utils';
 import BaseLayout from '@/layouts/BaseLayout.astro';
 
 export const getStaticPaths = getLocalePaths;
 
 const { locale } = Astro.props as { locale: Locale };
-const t = getDictionary(locale);
 ---
 
 <BaseLayout locale={locale} page="home">
-  <div class="container-page py-14 lg:py-18">
-    <h1>{t.hero.title}</h1>
-  </div>
+  <Hero locale={locale} />
+  <SixOrEight locale={locale} />
+  <Calculators locale={locale} />
+  <Personal locale={locale} />
+  <Privacy locale={locale} />
+  <Video locale={locale} />
+  <Requirements locale={locale} />
+  <QuickFaq locale={locale} />
+  <Download locale={locale} />
 </BaseLayout>

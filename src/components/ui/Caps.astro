@@ -1,0 +1,17 @@
+---
+interface Props {
+  text: string;
+  class?: string;
+}
+
+const { text, class: className } = Astro.props;
+
+const toneOf = (symbol: string) => {
+  if (symbol === '=') return 'equal';
+  return /\d/.test(symbol) ? 'number' : 'operator';
+};
+---
+
+<span class:list={['flex gap-[0.16em]', className]} aria-hidden="true">
+  {text.split(' ').map((symbol) => <span class:list={['cap', `tone-${toneOf(symbol)}`]}>{symbol}</span>)}
+</span>

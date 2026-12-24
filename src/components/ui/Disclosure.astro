@@ -1,0 +1,17 @@
+---
+import Icon from './Icon.astro';
+
+interface Props {
+  title: string;
+}
+
+const { title } = Astro.props;
+---
+
+<details class="group border-b-2 border-border-quiet">
+  <summary class="flex min-h-[56px] cursor-pointer list-none items-center justify-between gap-4 py-2 font-heading font-bold [&::-webkit-details-marker]:hidden">
+    <span class="min-w-0 [overflow-wrap:anywhere]">{title}</span>
+    <Icon name="chevron" class="size-[20px] group-open:rotate-180" />
+  </summary>
+  <slot />
+</details>

@@ -1,4 +1,6 @@
 ---
+import Disclosure from '@/components/ui/Disclosure.astro';
+import Download from '@/components/sections/Download.astro';
 import type { Locale } from '@/i18n/config';
 import { getDictionary, getLocalePaths } from '@/i18n/utils';
 import BaseLayout from '@/layouts/BaseLayout.astro';
@@ -7,10 +9,45 @@ export const getStaticPaths = getLocalePaths;
 
 const { locale } = Astro.props as { locale: Locale };
 const t = getDictionary(locale);
+const categories = Object.entries(t.faq.categories).map(([id, { title, items }]) => ({
+  id,
+  title,
+  questions: Object.values(items),
+}));
 ---
 
 <BaseLayout locale={locale} page="faq">
-  <div class="container-page py-14 lg:py-18">
+  <div class="container-page grid grid-cols-[minmax(0,1fr)] gap-6 pt-10 pb-14 lg:pt-18">
     <h1>{t.faq.title}</h1>
+    <nav aria-label={t.common.index}>
+      <ul class="flex flex-wrap gap-x-6 border-y-2 border-border-quiet py-1">
+        {
+          categories.map(({ id, title }) => (
+            <li>
+              <a href={`#${id}`} class="text-link">
+                {title}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+    {
+      categories.map(({ id, title, questions }) => (
+        <section id={id} aria-labelledby={`${id}-title`} class="max-w-[52rem] pt-6">
+          <h2 id={`${id}-title`} class="feature-title">
+            {title}
+          </h2>
+          <div class="mt-3 border-t-2 border-border">
+            {questions.map(({ question, answer }) => (
+              <Disclosure title={question}>
+                <p class="max-w-[60ch] pb-4">{answer}</p>
+              </Disclosure>
+            ))}
+          </div>
+        </section>
+      ))
+    }
   </div>
+  <Download locale={locale} />
 </BaseLayout>

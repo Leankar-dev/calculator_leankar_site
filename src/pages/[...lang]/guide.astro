@@ -1,16 +1,181 @@
 ---
+import { solveExample } from '@/calculator/example';
+import { keyLabels } from '@/calculator/keypad';
+import Download from '@/components/sections/Download.astro';
+import ThemedScreen from '@/components/ui/ThemedScreen.astro';
+import { guideErrors, guideSections, type GuideExample, type GuideSection, type GuideSectionId } from '@/config/guide';
 import type { Locale } from '@/i18n/config';
-import { getDictionary, getLocalePaths } from '@/i18n/utils';
+import { getDictionary, getLocalePaths, localizedPath } from '@/i18n/utils';
 import BaseLayout from '@/layouts/BaseLayout.astro';
 
 export const getStaticPaths = getLocalePaths;
 
 const { locale } = Astro.props as { locale: Locale };
-const t = getDictionary(locale);
+const { guide, keys, errors, common } = getDictionary(locale);
+
+const solve = ({ keys: typed, label }: GuideExample) => {
+  const { expression, result } = solveExample(typed);
+  return `${label ?? expression} = ${result}`;
+};
+const sections = (Object.entries(guideSections) as [GuideSectionId, GuideSection][]).map(([id, { examples, rows }]) => ({
+  id,
+  ...guide.sections[id],
+  examples: examples?.map(solve),
+  rows: rows?.map(({ key, example }) => ({
+    label: keyLabels[key],
+    name: keys[key],
+    use: guide.uses[key as keyof typeof guide.uses],
+    example: example && solve(example),
+  })),
+}));
 ---
 
 <BaseLayout locale={locale} page="guide">
-  <div class="container-page py-14 lg:py-18">
-    <h1>{t.guide.title}</h1>
+  <div class="container-page pt-10 lg:pt-18">
+    <h1>{guide.title}</h1>
+    <p class="mt-4 max-w-[36em] text-[1.125rem] text-text-muted">{guide.lead}</p>
+    <a href={localizedPath(locale, 'home', 'calculator')} class="button-primary mt-6">{guide.open}</a>
   </div>
+  <div class="container-page grid grid-cols-[minmax(0,1fr)] gap-10 py-10 lg:grid-cols-[15rem_minmax(0,1fr)] lg:gap-16">
+    <nav aria-label={common.index} class="self-start lg:sticky lg:top-[96px]">
+      <p class="font-heading font-bold">{common.index}</p>
+      <ul class="mt-1 flex flex-wrap gap-x-5 border-y-2 border-border-quiet py-1 lg:block lg:border-b-0">
+        {
+          sections.map(({ id, title }) => (
+            <li>
+              <a href={`#${id}`} class="text-link">
+                {title}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+    <div class="grid grid-cols-[minmax(0,1fr)] gap-14">
+      {
+        sections.map(({ id, title, text, examples, rows }) => (
+          <section id={id} aria-labelledby={`${id}-title`}>
+            <h2 id={`${id}-title`} class="feature-title">
+              {title}
+            </h2>
+            <p class="mt-3 max-w-[60ch]">{text}</p>
+            {examples && (
+              <ul class="mt-5 border-t-2 border-border tabular-nums">
+                {examples.map((example) => (
+                  <li class="border-b-2 border-border-quiet py-3 text-[1.25rem] font-bold [overflow-wrap:anywhere]" data-example>
+                    {example}
+                  </li>
+                ))}
+              </ul>
+            )}
+            {rows && (
+              <table class="guide-table mt-5">
+                <thead>
+                  <tr>
+                    <th scope="col">{guide.columns.key}</th>
+                    <th scope="col">{guide.columns.use}</th>
+                    <th scope="col">{guide.columns.example}</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {rows.map(({ label, name, use, example }) => (
+                    <tr>
+                      <th scope="row">
+                        <span class="guide-key">{label}</span> <span class="block">{name}</span>
+                      </th>
+                      <td>{use}</td>
+                      <td class="font-bold tabular-nums" data-example={example && ''}>
+                        {example}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            )}
+            {id === 'shift' && <ThemedScreen locale={locale} screen="shift" class="mt-6 max-w-[280px]" />}
+            {id === 'limits' && (
+              <ul class="mt-5 grid list-disc gap-2 pl-5">
+                {guide.limits.map((limit) => (
+                  <li>{limit}</li>
+                ))}
+              </ul>
+            )}
+            {id === 'errors' && (
+              <table class="guide-table mt-5">
+                <thead>
+                  <tr>
+                    <th scope="col">{guide.columns.message}</th>
+                    <th scope="col">{guide.columns.fix}</th>
+                    <th scope="col">{guide.columns.example}</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {guideErrors.map(({ code, keys: typed }) => (
+                    <tr>
+                      <th scope="row">{errors.scientific[code]}</th>
+                      <td>{guide.fixes[code]}</td>
+                      <td class="font-bold">{solveExample(typed).expression}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            )}
+          </section>
+        ))
+      }
+    </div>
+  </div>
+  <Download locale={locale} />
 </BaseLayout>
+
+<style>
+  .guide-table {
+    width: 100%;
+    border-top: 2px solid var(--color-border);
+    text-align: left;
+  }
+
+  .guide-table th,
+  .guide-table td {
+    padding: 12px 16px 12px 0;
+    border-bottom: 2px solid var(--color-border-quiet);
+    vertical-align: top;
+    overflow-wrap: anywhere;
+  }
+
+  .guide-table :is(th:nth-child(1), td:nth-child(3)) {
+    width: 30%;
+  }
+
+  .guide-key {
+    font-size: 1.375rem;
+    font-weight: 700;
+    color: var(--color-result);
+  }
+
+  @media (max-width: 47.99rem) {
+    .guide-table thead {
+      position: absolute;
+      clip-path: inset(50%);
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+    }
+
+    .guide-table tr {
+      display: grid;
+      padding-block: 12px;
+      border-bottom: 2px solid var(--color-border-quiet);
+    }
+
+    .guide-table tbody :is(th, td) {
+      width: auto;
+      padding: 2px 0;
+      border: 0;
+    }
+
+    .guide-table td:empty {
+      display: none;
+    }
+  }
+</style>

@@ -1,0 +1,28 @@
+---
+import { getImage } from 'astro:assets';
+import { screens, type ScreenId } from '@/config/screens';
+import type { Locale } from '@/i18n/config';
+import { getDictionary, type Page } from '@/i18n/utils';
+import { serializeJsonLd, structuredData } from '@/lib/seo';
+
+interface Props {
+  locale: Locale;
+  page: Page;
+}
+
+const { locale, page } = Astro.props;
+const captions = getDictionary(locale).screens;
+
+const screenshots =
+  page === 'home'
+    ? await Promise.all(
+        (Object.keys(screens) as ScreenId[]).map(async (id) => {
+          const image = await getImage({ src: screens[id].light, width: 540, format: 'webp' });
+          return { url: new URL(image.src, Astro.site).href, caption: captions[id] };
+        }),
+      )
+    : [];
+const data = structuredData(locale, page, Astro.site!, screenshots);
+---
+
+{data && <script is:inline type="application/ld+json" set:html={serializeJsonLd(data)} />}

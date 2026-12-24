@@ -1,0 +1,40 @@
+---
+import Calculator from '@/components/calculator/Calculator.astro';
+import Caps from '@/components/ui/Caps.astro';
+import PlayStoreBadge from '@/components/ui/PlayStoreBadge.astro';
+import type { Locale } from '@/i18n/config';
+import { getDictionary } from '@/i18n/utils';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const t = getDictionary(locale);
+const question = '2 + 2 × 2';
+const ending = t.hero.title.replace(question, '').replace(/^[,:\s]+/, '');
+---
+
+<div class="container-page grid grid-cols-[minmax(0,1fr)] gap-8 pt-7 pb-14 lg:grid-cols-[minmax(0,1fr)_400px] lg:gap-[72px] lg:py-14">
+  <div class="lg:pt-20">
+    <h1 class="hero-title">
+      <span class="sr-only">{t.hero.title}</span>
+      <Caps text={question} />
+      <span class="mt-[0.22em] block" aria-hidden="true">{ending}</span>
+    </h1>
+    <p class="mt-3.5 mb-[18px] max-w-[24em] text-[1.125rem] leading-[1.45] md:mt-[22px] md:mb-6 md:text-[1.25rem]">
+      {t.hero.lead}
+    </p>
+    <PlayStoreBadge locale={locale} />
+    <p class="mt-3.5 text-[0.9375rem] text-text-muted">{t.hero.note}</p>
+  </div>
+  <Calculator locale={locale} />
+</div>
+
+<style>
+  .hero-title {
+    font-size: min(clamp(3rem, 6.6vw, 5.75rem), 15vw);
+    line-height: 1;
+    letter-spacing: -0.04em;
+  }
+</style>

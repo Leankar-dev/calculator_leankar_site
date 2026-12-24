@@ -1,0 +1,42 @@
+---
+import Disclosure from '@/components/ui/Disclosure.astro';
+import Section from '@/components/ui/Section.astro';
+import { site } from '@/config/site';
+import type { Locale } from '@/i18n/config';
+import { getDictionary } from '@/i18n/utils';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const t = getDictionary(locale);
+---
+
+<Section id="video" title={t.video.title} tinted>
+  <div class="mt-8 grid max-w-[56rem] gap-4">
+    <video
+      controls
+      playsinline
+      preload="none"
+      poster={site.video.poster}
+      width="1280"
+      height="720"
+      aria-label={t.video.name}
+      class="h-auto w-full rounded-[14px] border-2 border-border"
+    >
+      <source src={site.video.source} type="video/mp4" />
+      <a href={site.video.source}>{t.video.download}</a>
+    </video>
+    <p>{t.video.note}</p>
+    <a href={site.youtubeUrl} target="_blank" rel="noopener noreferrer" class="text-link justify-self-start" data-youtube-link>
+      {t.video.youtube}
+      <span class="sr-only">({t.a11y.opensInNewTab})</span>
+    </a>
+    <Disclosure title={t.video.transcript}>
+      <ol class="grid max-w-[60ch] gap-2 pb-4" data-transcript>
+        {t.video.lines.map((line) => <li>{line}</li>)}
+      </ol>
+    </Disclosure>
+  </div>
+</Section>

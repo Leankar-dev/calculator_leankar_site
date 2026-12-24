@@ -2,8 +2,11 @@
 import Footer from '@/components/layout/Footer.astro';
 import Head from '@/components/layout/Head.astro';
 import Header from '@/components/layout/Header.astro';
+import JsonLd from '@/components/layout/JsonLd.astro';
+import SEOHead from '@/components/layout/SEOHead.astro';
 import { localeMeta, type Locale } from '@/i18n/config';
 import { getDictionary, type Page } from '@/i18n/utils';
+import { pageMetadata } from '@/lib/seo';
 
 interface Props {
   locale: Locale;
@@ -12,14 +15,15 @@ interface Props {
 
 const { locale, page } = Astro.props;
 const t = getDictionary(locale);
-const { title, description } = t.meta[page];
+const metadata = pageMetadata(locale, page, Astro.site!);
 ---
 
 <!doctype html>
 <html lang={localeMeta[locale].lang}>
   <head>
-    <Head title={title} />
-    <meta name="description" content={description} />
+    <Head title={metadata.title} />
+    <SEOHead metadata={metadata} />
+    <JsonLd locale={locale} page={page} />
   </head>
   <body class="flex min-h-dvh flex-col">
     <a

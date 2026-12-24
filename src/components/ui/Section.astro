@@ -1,0 +1,18 @@
+---
+interface Props {
+  id: string;
+  title: string;
+  lead?: string;
+  tinted?: boolean;
+}
+
+const { id, title, lead, tinted = false } = Astro.props;
+---
+
+<section id={id} aria-labelledby={`${id}-title`} class:list={[tinted && 'bg-surface']}>
+  <div class="container-page py-14 lg:py-18">
+    <h2 id={`${id}-title`}>{title}</h2>
+    {lead && <p class="mt-3 max-w-[36em] text-[1.125rem] text-text-muted">{lead}</p>}
+    <slot />
+  </div>
+</section>

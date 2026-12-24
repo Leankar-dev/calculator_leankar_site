@@ -14,7 +14,7 @@ for (const { prefix, lang } of languages) {
     for (const path of paths) {
       await page.goto(prefix + path);
       const targets = await page
-        .locator('a[href^="/"]:not([data-language-link])')
+        .locator('a[href^="/"]:not([data-language-link], video a)')
         .evaluateAll((all) => all.map((link) => new URL((link as HTMLAnchorElement).href).pathname));
 
       expect(targets.length).toBeGreaterThan(0);

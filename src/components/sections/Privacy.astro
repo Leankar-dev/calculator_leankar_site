@@ -1,0 +1,28 @@
+---
+import Section from '@/components/ui/Section.astro';
+import ThemedScreen from '@/components/ui/ThemedScreen.astro';
+import type { Locale } from '@/i18n/config';
+import { getDictionary, privacyPolicyUrl } from '@/i18n/utils';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const t = getDictionary(locale);
+---
+
+<Section id="privacy" title={t.privacy.title}>
+  <div class="mt-8 grid items-center gap-9 md:grid-cols-[minmax(0,1fr)_minmax(0,300px)] md:gap-16">
+    <div>
+      <ul class="border-t-2 border-border">
+        {t.privacy.items.map((item) => <li class="border-b-2 border-border py-3.5">{item}</li>)}
+      </ul>
+      <a href={privacyPolicyUrl(locale)} target="_blank" rel="noopener" class="text-link mt-4" data-privacy-link>
+        {t.privacy.link}
+        <span class="sr-only">({t.a11y.opensInNewTab})</span>
+      </a>
+    </div>
+    <ThemedScreen locale={locale} screen="ads" class="mx-auto max-w-[280px]" />
+  </div>
+</Section>
