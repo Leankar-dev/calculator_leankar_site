@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { locales } from '@/i18n/config';
+import { localeMeta, locales } from '@/i18n/config';
 import { getDictionary } from '@/i18n/utils';
 
 function flatten(value: object, prefix = ''): [string, string][] {
@@ -20,6 +20,10 @@ describe.each(locales)('%s dictionary', (locale) => {
       expect(text.trim()).not.toBe('');
       expect(variables(text)).toEqual(variables(reference[index]![1]));
     });
+  });
+
+  it('starts the language button name with its visible code', () => {
+    expect(getDictionary(locale).header.languageButton.startsWith(`${localeMeta[locale].short}, `)).toBe(true);
   });
 });
 

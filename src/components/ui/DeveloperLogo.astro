@@ -1,0 +1,29 @@
+---
+import { Image } from 'astro:assets';
+import leankarLogo from '@/assets/brand/leankar.webp';
+import { site } from '@/config/site';
+import type { Locale } from '@/i18n/config';
+import { mainSiteUrl } from '@/i18n/utils';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+---
+
+<a
+  href={mainSiteUrl(locale)}
+  class="block h-[50px] w-[64px] shrink-0 overflow-hidden rounded-[10px] border border-border"
+  data-leankar-link
+>
+  <Image
+    src={leankarLogo}
+    alt={site.developer}
+    width={192}
+    height={192}
+    format="webp"
+    loading="eager"
+    class="size-full scale-[1.17] object-cover"
+  />
+</a>

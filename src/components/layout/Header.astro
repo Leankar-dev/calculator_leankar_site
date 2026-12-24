@@ -1,0 +1,140 @@
+---
+import AppLogo from '@/components/ui/AppLogo.astro';
+import DeveloperLogo from '@/components/ui/DeveloperLogo.astro';
+import Icon from '@/components/ui/Icon.astro';
+import { site } from '@/config/site';
+import type { Locale } from '@/i18n/config';
+import { getDictionary, localizedPath, type Page } from '@/i18n/utils';
+import LanguageSwitcher from './LanguageSwitcher.astro';
+import ThemeToggle from './ThemeToggle.astro';
+
+interface Props {
+  locale: Locale;
+  page: Page;
+}
+
+const { locale, page } = Astro.props;
+const t = getDictionary(locale);
+
+const links = [
+  { label: t.nav.calculator, href: localizedPath(locale, 'home', 'calculator'), current: false },
+  { label: t.nav.guide, href: localizedPath(locale, 'guide'), current: page === 'guide' },
+  { label: t.nav.faq, href: localizedPath(locale, 'faq'), current: page === 'faq' },
+  { label: t.nav.support, href: localizedPath(locale, 'support'), current: page === 'support', compactOnly: true },
+];
+---
+
+<header class="top-0 z-20 border-b border-border-quiet bg-bg js:sticky" data-site-header>
+  <div class="container-page relative flex min-h-[72px] flex-wrap items-center gap-x-[4px] min-[22.5rem]:gap-x-[8px]">
+    <DeveloperLogo locale={locale} />
+    <span class="h-[28px] w-px shrink-0 bg-border-quiet" aria-hidden="true"></span>
+    <a
+      href={localizedPath(locale, 'home')}
+      class="flex min-h-[44px] min-w-[44px] items-center gap-[8px] rounded-md font-heading font-bold"
+      aria-label={t.a11y.appHome}
+    >
+      <AppLogo />
+      <span class="hidden whitespace-nowrap min-[30rem]:inline">{site.name}</span>
+    </a>
+
+    <div
+      id="site-menu"
+      data-site-menu
+      class="order-last flex w-full flex-col gap-3 py-3 lg:order-none lg:ml-auto lg:w-auto lg:flex-row lg:items-center lg:py-0 js:max-lg:absolute js:max-lg:inset-x-0 js:max-lg:top-full js:max-lg:hidden js:max-lg:max-h-[calc(100dvh-75px)] js:max-lg:overflow-y-auto js:max-lg:border-b js:max-lg:border-border js:max-lg:bg-bg js:max-lg:px-4 js:max-lg:data-open:flex"
+    >
+      <nav aria-label={t.a11y.mainNav}>
+        <ul class="flex flex-col lg:flex-row lg:gap-5">
+          {
+            links.map((link) => (
+              <li class:list={{ 'lg:hidden': link.compactOnly }}>
+                <a
+                  href={link.href}
+                  aria-current={link.current ? 'page' : undefined}
+                  class="flex min-h-[44px] items-center underline-offset-4 hover:underline aria-[current=page]:font-bold aria-[current=page]:underline"
+                >
+                  {link.label}
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </nav>
+      <div class="flex flex-wrap items-start gap-[8px]">
+        <LanguageSwitcher locale={locale} page={page} variant="picker" />
+        <ThemeToggle locale={locale} />
+      </div>
+    </div>
+
+    <div class="ml-auto flex items-center gap-[4px] min-[22.5rem]:gap-[8px] lg:ml-[8px]">
+      <a
+        href={site.playStoreUrl}
+        target="_blank"
+        rel="noopener"
+        class="inline-flex min-h-[44px] items-center rounded-md bg-button px-[8px] font-heading text-[0.875rem] font-bold text-on-button hover:bg-button-hover min-[22.5rem]:px-[12px] min-[22.5rem]:text-base"
+        data-download-link
+      >
+        {t.header.download}
+        <span class="sr-only">({t.a11y.opensInNewTab})</span>
+      </a>
+      <button
+        type="button"
+        data-menu-toggle
+        data-label-open={t.a11y.openMenu}
+        data-label-close={t.a11y.closeMenu}
+        aria-expanded="false"
+        aria-controls="site-menu"
+        aria-label={t.a11y.openMenu}
+        class="hidden size-[44px] cursor-pointer items-center justify-center rounded-md border border-border js:max-lg:inline-flex"
+      >
+        <span data-icon-open><Icon name="menu" /></span>
+        <span data-icon-close hidden><Icon name="close" /></span>
+      </button>
+    </div>
+  </div>
+</header>
+
+<script>
+  const header = document.querySelector<HTMLElement>('[data-site-header]');
+  const toggle = header?.querySelector<HTMLButtonElement>('[data-menu-toggle]');
+  const menu = header?.querySelector<HTMLElement>('[data-site-menu]');
+  const pickers = [...document.querySelectorAll<HTMLDetailsElement>('[data-picker]')];
+
+  const setMenuOpen = (open: boolean) => {
+    if (!toggle || !menu) return;
+    menu.toggleAttribute('data-open', open);
+    toggle.setAttribute('aria-expanded', String(open));
+    toggle.setAttribute('aria-label', (open ? toggle.dataset.labelClose : toggle.dataset.labelOpen) ?? '');
+    toggle.querySelector<HTMLElement>('[data-icon-open]')!.hidden = open;
+    toggle.querySelector<HTMLElement>('[data-icon-close]')!.hidden = !open;
+  };
+
+  toggle?.addEventListener('click', () => {
+    setMenuOpen(toggle.getAttribute('aria-expanded') !== 'true');
+  });
+
+  menu?.querySelectorAll('nav a').forEach((link) => link.addEventListener('click', () => setMenuOpen(false)));
+
+  document.addEventListener('keydown', (event) => {
+    if (event.key !== 'Escape') return;
+    const picker = pickers.find(({ open }) => open);
+    if (picker) {
+      picker.open = false;
+      picker.querySelector('summary')?.focus();
+    } else if (toggle?.getAttribute('aria-expanded') === 'true') {
+      setMenuOpen(false);
+      toggle.focus();
+    }
+  });
+
+  document.addEventListener('click', (event) => {
+    pickers.forEach((picker) => {
+      if (!picker.contains(event.target as Node)) picker.open = false;
+    });
+  });
+
+  document.querySelectorAll<HTMLAnchorElement>('[data-language-link]').forEach((link) => {
+    link.addEventListener('click', () => {
+      if (location.hash) link.hash = location.hash;
+    });
+  });
+</script>

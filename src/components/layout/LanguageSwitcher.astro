@@ -1,0 +1,67 @@
+---
+import Icon from '@/components/ui/Icon.astro';
+import { localeMeta, locales, type Locale } from '@/i18n/config';
+import { getDictionary, localizedPath, type Page } from '@/i18n/utils';
+
+interface Props {
+  locale: Locale;
+  page: Page;
+  variant: 'picker' | 'list';
+}
+
+const { locale, page, variant } = Astro.props;
+const t = getDictionary(locale);
+
+const options = locales.map((option) => ({
+  ...localeMeta[option],
+  href: localizedPath(option, page),
+  current: option === locale,
+}));
+---
+
+{
+  variant === 'picker' ? (
+    <details class="relative" data-picker data-language-picker>
+      <summary
+        aria-label={t.header.languageButton}
+        class="flex h-[44px] w-fit cursor-pointer list-none items-center gap-1 rounded-md border border-border px-[10px] font-semibold [&::-webkit-details-marker]:hidden"
+      >
+        {localeMeta[locale].short}
+        <Icon name="chevron" class="size-[16px]" />
+      </summary>
+      <ul class="mt-2 min-w-48 rounded-md border border-border bg-surface p-1 lg:absolute lg:right-0 lg:z-30">
+        {options.map((option) => (
+          <li>
+            <a
+              href={option.href}
+              lang={option.lang}
+              hreflang={option.lang}
+              aria-current={option.current ? 'page' : undefined}
+              data-language-link
+              class="flex min-h-[44px] items-center rounded-md px-3 aria-[current=page]:font-bold aria-[current=page]:underline"
+            >
+              {option.label}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </details>
+  ) : (
+    <ul>
+      {options.map((option) => (
+        <li>
+          <a
+            href={option.href}
+            lang={option.lang}
+            hreflang={option.lang}
+            aria-current={option.current ? 'page' : undefined}
+            data-language-link
+            class="inline-flex min-h-[44px] items-center underline-offset-4 hover:underline aria-[current=page]:font-bold aria-[current=page]:text-text"
+          >
+            {option.label}
+          </a>
+        </li>
+      ))}
+    </ul>
+  )
+}

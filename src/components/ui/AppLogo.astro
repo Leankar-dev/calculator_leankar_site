@@ -1,0 +1,15 @@
+---
+import { Image } from 'astro:assets';
+import appIcon from '@/assets/brand/app-icon.png';
+---
+
+<Image
+  src={appIcon}
+  alt=""
+  width={44}
+  height={44}
+  densities={[1, 2, 3]}
+  format="webp"
+  loading="eager"
+  class="size-[44px] shrink-0 rounded-[10px] border border-border"
+/>

@@ -1,1 +1,104 @@
 @import 'tailwindcss';
+
+@custom-variant js (&:where(.js, .js *));
+
+@theme inline {
+  --color-bg: var(--tok-bg);
+  --color-surface: var(--tok-surface);
+  --color-text: var(--tok-text);
+  --color-text-muted: var(--tok-text-muted);
+  --color-accent: var(--tok-accent);
+  --color-result: var(--tok-result);
+  --color-success: var(--tok-success);
+  --color-error: var(--tok-error);
+  --color-button: var(--tok-button);
+  --color-button-hover: var(--tok-button-hover);
+  --color-on-button: var(--tok-on-button);
+  --color-border: var(--tok-border);
+  --color-case: var(--tok-case);
+  --color-case-border: var(--tok-case-border);
+  --color-on-case: var(--tok-on-case);
+  --color-on-case-muted: var(--tok-on-case-muted);
+  --color-case-control: var(--tok-case-control);
+  --color-display: var(--tok-display);
+  --color-display-muted: var(--tok-display-muted);
+  --color-display-error: var(--tok-display-error);
+  --color-key-number: var(--tok-key-number);
+  --color-key-number-rim: var(--tok-key-number-rim);
+  --color-on-key-number: var(--tok-on-key-number);
+  --color-key-operator: var(--tok-key-operator);
+  --color-key-operator-rim: var(--tok-key-operator-rim);
+  --color-key-equal: var(--tok-key-equal);
+  --color-key-equal-rim: var(--tok-key-equal-rim);
+  --color-key-function: var(--tok-key-function);
+  --color-key-function-rim: var(--tok-key-function-rim);
+  --color-key-memory: var(--tok-key-memory);
+  --color-key-memory-rim: var(--tok-key-memory-rim);
+  --color-key-clear: var(--tok-key-clear);
+  --color-key-clear-rim: var(--tok-key-clear-rim);
+  --color-key-shift: var(--tok-key-shift);
+  --color-key-shift-rim: var(--tok-key-shift-rim);
+  --color-on-key: var(--tok-on-key);
+  --color-focus-on-case: var(--tok-focus-on-case);
+  --color-border-quiet: color-mix(in srgb, var(--tok-border) 40%, transparent);
+  --font-heading: 'Montserrat', system-ui, sans-serif;
+  --font-sans: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --radius-md: 12px;
+}
+
+@utility container-page {
+  margin-inline: auto;
+  width: 100%;
+  max-width: 73rem;
+  padding-inline: 16px;
+
+  @media (min-width: 48rem) {
+    padding-inline: 24px;
+  }
+}
+
+@layer base {
+  html {
+    scroll-padding-top: 5.5rem;
+  }
+
+  body {
+    background-color: var(--color-bg);
+    color: var(--color-text);
+    font-family: var(--font-sans);
+    font-size: 1.0625rem;
+    line-height: 1.55;
+    overflow-wrap: break-word;
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-heading);
+    font-weight: 800;
+    line-height: 1.12;
+    letter-spacing: -0.015em;
+    text-wrap: balance;
+    overflow-wrap: anywhere;
+  }
+
+  h1 {
+    font-size: min(clamp(2.25rem, 5vw, 3.75rem), 11vw);
+  }
+
+  h2 {
+    font-size: min(clamp(1.875rem, 3.6vw, 3rem), 11vw);
+  }
+
+  h3 {
+    font-size: 1.25rem;
+    font-weight: 700;
+    line-height: 1.25;
+    letter-spacing: normal;
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--color-accent);
+    outline-offset: 3px;
+  }
+}
