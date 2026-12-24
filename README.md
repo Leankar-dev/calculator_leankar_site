@@ -74,7 +74,7 @@ O workflow não usa segredos. Sem `SITE_URL`, só os testes rodam.
 
 ## Paridade com o app
 
-O motor do site é uma cópia, em TypeScript, do motor do app. A cada versão nova do app, confira antes de publicar. Última conferência: 2026-12-24, app 0.13.0.
+O motor do site é uma cópia, em TypeScript, do motor do app. A cada versão nova do app, confira antes de publicar. Última conferência: 2026-12-24, app 0.13.1.
 
 | O que conferir | No app | No site |
 |---|---|---|
