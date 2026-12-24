@@ -81,6 +81,8 @@ O motor do site é uma cópia, em TypeScript, do motor do app. A cada versão no
 | Regras de cálculo e formatação | `lib/domain/services/` | `src/calculator/engine/`, com arquivos de nomes equivalentes |
 | Teclas e estados das calculadoras | ViewModels da básica e da científica | `src/calculator/` |
 | Resultados gravados do app | — | `tests/fixtures/parity.json` |
+| Limites (dígitos, histórico, fatorial, peso e altura) | `lib/domain/constants/`, `numeric_input_policy.dart` e `rpn_evaluator_service.dart` | motor, guia e FAQ em `src/i18n/` |
+| Anúncios e consentimento | tela de consentimento e Configurações > Anúncios | privacidade, requisitos e FAQ em `src/i18n/` |
 | Mensagens de erro e nomes de teclas | arquivos `.arb` | `src/i18n/` |
 | Versão, Android mínimo e permissões | `pubspec.yaml` e build de release | `src/config/site.ts` e requisitos em `src/i18n/` |
 | Política de privacidade | âncoras da página publicada | `src/config/site.ts` e seção de privacidade |
@@ -92,6 +94,15 @@ Regras que não mudam sem conferir o app:
 - Nada de "sem anúncios", "100% offline" ou "não coleta dados".
 - Só a plataforma publicada é citada, sem "em breve".
 - O IMC aparece sempre com o aviso de que não substitui avaliação profissional.
+
+Depois de ajustar:
+
+```bash
+npm test
+npm run build
+npm run test:e2e
+npm run test:linux
+```
 
 Se o topo da página inicial mudar, rode `npm run og`. Se algum texto mudar, rode `npm run review` e revise os cinco idiomas.
 
