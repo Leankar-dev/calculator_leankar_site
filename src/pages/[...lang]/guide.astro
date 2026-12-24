@@ -39,7 +39,7 @@ const sections = (Object.entries(guideSections) as [GuideSectionId, GuideSection
   <div class="container-page grid grid-cols-[minmax(0,1fr)] gap-10 py-10 lg:grid-cols-[15rem_minmax(0,1fr)] lg:gap-16">
     <nav aria-label={common.index} class="self-start lg:sticky lg:top-[96px]">
       <p class="font-heading font-bold">{common.index}</p>
-      <ul class="mt-1 flex flex-wrap gap-x-5 border-y-2 border-border-quiet py-1 lg:block lg:border-b-0">
+      <ul class="mt-1 flex flex-wrap gap-x-5 border-y-2 border-border-quiet py-1 [overflow-wrap:anywhere] lg:block lg:border-b-0">
         {
           sections.map(({ id, title }) => (
             <li>
